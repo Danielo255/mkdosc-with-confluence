@@ -622,7 +622,27 @@ class MkdocsWithConfluence(BasePlugin):
                 print("PAGE DOES NOT HAVE PARENT")
             return None
 
-    def wait_until(self, condition, interval=0.1, timeout=1):
+    def wait_until(self, condition, interval=0.1, timeout=10, max_retries=3):
+    """Wait until a condition is met, with retry mechanism.
+    
+    Args:
+        condition: The condition to wait for
+        interval: Time between checks in seconds
+        timeout: Maximum time to wait in seconds
+        max_retries: Maximum number of retries if condition is not met
+    
+    Returns:
+        True if condition is met, False otherwise
+    """
+    for retry in range(max_retries):
         start = time.time()
-        while not condition and time.time() - start < timeout:
+        while time.time() - start < timeout:
+            if condition:
+                return True
             time.sleep(interval)
+        
+        if retry < max_retries - 1:
+            print(f"INFO    - Condition not met, retrying ({retry+1}/{max_retries})...")
+    
+    print(f"ERROR   - Condition not met after {max_retries} retries with {timeout}s timeout")
+    return False
