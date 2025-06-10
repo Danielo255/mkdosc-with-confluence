@@ -1,3 +1,9 @@
+"""
+MkDocs plugin that exports documentation pages to Confluence using REST API.
+
+Handles markdown conversion, page hierarchy, attachment upload,
+and integrates with mkdocs build lifecycle.
+"""
 import time
 import os
 import hashlib
