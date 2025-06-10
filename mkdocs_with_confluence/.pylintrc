@@ -1,0 +1,10 @@
+[MESSAGES CONTROL]
+disable = W0201,
+          R0902,
+          R0904,
+          R0912,
+          R0915,
+          R0903,
+          W0221,
+          W2301,
+          R0914
