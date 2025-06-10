@@ -40,7 +40,7 @@ def nostdout() -> None:
     sys.stdout = save_stdout
 
 
-class DummyFile(object):
+class DummyFile:
     """A dummy file-like object to suppress
     standard output (used with nostdout)."""
     def write(self: 'DummyFile', data: str) -> None:
