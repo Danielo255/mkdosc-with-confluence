@@ -214,7 +214,7 @@ class MkdocsWithConfluence(BasePlugin):
                       'Page export progress: [', end='', flush=True)
                 for i in range(MkdocsWithConfluence._id):
                     print('#', end='', flush=True)
-                for step in range(self.flen - MkdocsWithConfluence._id):
+                for _ in range(self.flen - MkdocsWithConfluence._id):
                     print('-', end='', flush=True)
                 print(f'] ({MkdocsWithConfluence._id} / '
                       f'{self.flen})', end='\r', flush=True)
@@ -602,7 +602,7 @@ class MkdocsWithConfluence(BasePlugin):
         filename = os.path.basename(filepath)
 
         # determine content-type
-        content_type, encoding = mimetypes.guess_type(filepath)
+        content_type, _ = mimetypes.guess_type(filepath)
         if content_type is None:
             content_type = 'multipart/form-data'
         files = {'file': (filename, open(Path(filepath), 'rb'),
@@ -634,7 +634,7 @@ class MkdocsWithConfluence(BasePlugin):
         filename = os.path.basename(filepath)
 
         # determine content-type
-        content_type, encoding = mimetypes.guess_type(filepath)
+        content_type, _ = mimetypes.guess_type(filepath)
         if content_type is None:
             content_type = 'multipart/form-data'
         files = {'file': (filename, open(filepath, 'rb'),
