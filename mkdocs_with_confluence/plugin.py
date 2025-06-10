@@ -34,7 +34,7 @@ def nostdout() -> None:
 
 
 class DummyFile(object):
-    def write(self: 'DummyFile', x: str) -> None:
+    def write(self: 'DummyFile', data: str) -> None:
         pass
 
 
@@ -76,16 +76,16 @@ class MkdocsWithConfluence(BasePlugin):
         MkdocsWithConfluence.tab_nav = []
         navigation_items = nav.__repr__()
 
-        for n in navigation_items.split('\n'):
-            leading_spaces = len(n) - len(n.lstrip(' '))
+        for item in navigation_items.split('\n'):
+            leading_spaces = len(item) - len(item.lstrip(' '))
             spaces = leading_spaces * ' '
-            if 'Page' in n:
+            if 'Page' in item:
                 try:
-                    self.page_title = self.__get_page_title(n)
+                    self.page_title = self.__get_page_title(item)
                     if self.page_title is None:
                         raise AttributeError
                 except AttributeError:
-                    self.page_local_path = self.__get_page_url(n)
+                    self.page_local_path = self.__get_page_url(item)
                     print(
                         f'WARN - Page from path '
                         f'{self.page_local_path} has no'
@@ -94,18 +94,18 @@ class MkdocsWithConfluence(BasePlugin):
                         f'          to the Confluence, '
                         f'but you may not see it on the web server!'
                     )
-                    self.page_local_name = self.__get_page_name(n)
+                    self.page_local_name = self.__get_page_name(item)
                     self.page_title = self.page_local_name
 
-                p = spaces + self.page_title
-                MkdocsWithConfluence.tab_nav.append(p)
-            if 'Section' in n:
+                page_line = spaces + self.page_title
+                MkdocsWithConfluence.tab_nav.append(page_line)
+            if 'Section' in item:
                 try:
-                    self.section_title = self.__get_section_title(n)
+                    self.section_title = self.__get_section_title(item)
                     if self.section_title is None:
                         raise AttributeError
                 except AttributeError:
-                    self.section_local_path = self.__get_page_url(n)
+                    self.section_local_path = self.__get_page_url(item)
                     print(
                         f'WARN - Section from path '
                         f'{self.section_local_path} has no'
@@ -114,10 +114,10 @@ class MkdocsWithConfluence(BasePlugin):
                         f'          to the Confluence, but '
                         f'you may not see it on the web server!'
                     )
-                    self.section_local_name = self.__get_section_title(n)
+                    self.section_local_name = self.__get_section_title(item)
                     self.section_title = self.section_local_name
-                s = spaces + self.section_title
-                MkdocsWithConfluence.tab_nav.append(s)
+                section_entry = spaces + self.section_title
+                MkdocsWithConfluence.tab_nav.append(section_entry)
 
     def on_files(self: 'MkdocsWithConfluence',
                  files: Files, config: MkDocsConfig) -> None:
@@ -196,7 +196,7 @@ class MkdocsWithConfluence(BasePlugin):
                       'Page export progress: [', end='', flush=True)
                 for i in range(MkdocsWithConfluence._id):
                     print('#', end='', flush=True)
-                for j in range(self.flen - MkdocsWithConfluence._id):
+                for step in range(self.flen - MkdocsWithConfluence._id):
                     print('-', end='', flush=True)
                 print(f'] ({MkdocsWithConfluence._id} / '
                       f'{self.flen})', end='\r', flush=True)
@@ -267,7 +267,7 @@ class MkdocsWithConfluence(BasePlugin):
                           f'MAIN PARENT: {main_parent}')
 
                 tf = tempfile.NamedTemporaryFile(delete=False)
-                f = open(tf.name, 'w')
+                file_handle = open(tf.name, 'w')
 
                 attachments = []
                 try:
@@ -304,15 +304,15 @@ class MkdocsWithConfluence(BasePlugin):
                     r'" style="page-break-inside: avoid;">',
                     '"/></ac:image></p>', new_markdown)
                 confluence_body = self.confluence_mistune(new_markdown)
-                f.write(confluence_body)
+                file_handle.write(confluence_body)
                 if self.config['debug']:
                     print(confluence_body)
                 page_name = page.title
                 new_name = ('confluence_page_' +
                             page_name.replace(' ', '_') +
                             '.html')
-                shutil.copy(f.name, new_name)
-                f.close()
+                shutil.copy(file_handle.name, new_name)
+                file_handle.close()
 
                 if self.config['debug']:
                     print(
@@ -450,8 +450,8 @@ class MkdocsWithConfluence(BasePlugin):
         for attachment in attachments:
             if self.config['debug']:
                 print(f'DEBUG - looking for {attachment} in {site_dir}')
-            for p in Path(site_dir).rglob(f'*{attachment}'):
-                self.add_or_update_attachment(page.title, p)
+            for file_path in Path(site_dir).rglob(f'*{attachment}'):
+                self.add_or_update_attachment(page.title, file_path)
         return output
 
     def on_page_content(self: 'MkdocsWithConfluence',
@@ -477,8 +477,8 @@ class MkdocsWithConfluence(BasePlugin):
         if self.config['debug']:
             print(f'DEBUG - SECTION title: {section}')
         try:
-            r = re.search("Section\\(title='(.*)'\\)", section)
-            return r.group(1)
+            response = re.search("Section\\(title='(.*)'\\)", section)
+            return response.group(1)
         except AttributeError:
             name = self.__get_section_name(section)
             print(f"WRN - Section '{name}' "
@@ -487,8 +487,8 @@ class MkdocsWithConfluence(BasePlugin):
 
     def __get_page_title(self: 'MkdocsWithConfluence', section: str) -> str:
         try:
-            r = re.search("\\s*Page\\(title='(.*)',", section)
-            return r.group(1)
+            response = re.search("\\s*Page\\(title='(.*)',", section)
+            return response.group(1)
         except AttributeError:
             name = self.__get_page_url(section)
             print(f"WRN - Page '{name}' "
@@ -549,11 +549,11 @@ class MkdocsWithConfluence(BasePlugin):
         if self.config['debug']:
             print(f'URL: {url}')
 
-        r = self.session.get(url, headers=headers,
+        response = self.session.get(url, headers=headers,
                              params={'filename': name, 'expand': 'version'})
-        r.raise_for_status()
+        response.raise_for_status()
         with nostdout():
-            response_json = r.json()
+            response_json = response.json()
         if response_json['size']:
             return response_json['results'][0]
 
@@ -582,10 +582,10 @@ class MkdocsWithConfluence(BasePlugin):
                           content_type), 'comment': message}
 
         if not self.dryrun:
-            r = self.session.post(url, headers=headers, files=files)
-            r.raise_for_status()
-            print(r.json())
-            if r.status_code == 200:
+            response = self.session.post(url, headers=headers, files=files)
+            response.raise_for_status()
+            print(response.json())
+            if response.status_code == 200:
                 print('OK!')
             else:
                 print('ERR!')
@@ -612,10 +612,10 @@ class MkdocsWithConfluence(BasePlugin):
         files = {'file': (filename, open(filepath, 'rb'),
                           content_type), 'comment': message}
         if not self.dryrun:
-            r = self.session.post(url, headers=headers, files=files)
-            print(r.json())
-            r.raise_for_status()
-            if r.status_code == 200:
+            response = self.session.post(url, headers=headers, files=files)
+            print(response.json())
+            response.raise_for_status()
+            if response.status_code == 200:
                 print('OK!')
             else:
                 print('ERR!')
@@ -630,10 +630,10 @@ class MkdocsWithConfluence(BasePlugin):
                '&spaceKey=' + self.config['space'] + '&expand=history')
         if self.config['debug']:
             print(f'URL: {url}')
-        r = self.session.get(url)
-        r.raise_for_status()
+        response = self.session.get(url)
+        response.raise_for_status()
         with nostdout():
-            response_json = r.json()
+            response_json = response.json()
         if response_json['results']:
             if self.config['debug']:
                 print(f'ID: {response_json['results'][0]['id']}')
@@ -669,9 +669,9 @@ class MkdocsWithConfluence(BasePlugin):
         if self.config['debug']:
             print(f'DATA: {data}')
         if not self.dryrun:
-            r = self.session.post(url, json=data, headers=headers)
-            r.raise_for_status()
-            if r.status_code == 200:
+            response = self.session.post(url, json=data, headers=headers)
+            response.raise_for_status()
+            if response.status_code == 200:
                 if self.config['debug']:
                     print('OK!')
             else:
@@ -706,9 +706,9 @@ class MkdocsWithConfluence(BasePlugin):
             }
 
             if not self.dryrun:
-                r = self.session.put(url, json=data, headers=headers)
-                r.raise_for_status()
-                if r.status_code == 200:
+                response = self.session.put(url, json=data, headers=headers)
+                response.raise_for_status()
+                if response.status_code == 200:
                     if self.config['debug']:
                         print('OK!')
                 else:
@@ -726,10 +726,10 @@ class MkdocsWithConfluence(BasePlugin):
         name_confl = page_name.replace(' ', '+')
         url = (self.config['host_url'] + '?title=' + name_confl +
                '&spaceKey=' + self.config['space'] + '&expand=version')
-        r = self.session.get(url)
-        r.raise_for_status()
+        response = self.session.get(url)
+        response.raise_for_status()
         with nostdout():
-            response_json = r.json()
+            response_json = response.json()
         if response_json['results'] is not None:
             if self.config['debug']:
                 print(f'VERSION: '
@@ -748,10 +748,10 @@ class MkdocsWithConfluence(BasePlugin):
         idp = self.find_page_id(name)
         url = self.config['host_url'] + '/' + idp + '?expand=ancestors'
 
-        r = self.session.get(url)
-        r.raise_for_status()
+        response = self.session.get(url)
+        response.raise_for_status()
         with nostdout():
-            response_json = r.json()
+            response_json = response.json()
         if response_json:
             if self.config['debug']:
                 print(f'PARENT NAME: '
