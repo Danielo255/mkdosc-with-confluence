@@ -764,7 +764,7 @@ class MkdocsWithConfluence(BasePlugin):
 
     def wait_until(self: 'MkdocsWithConfluence',
                    condition: Callable[[], bool],
-                   interval: float=0.1, timeout: int=1) -> None:
+                   interval: float = 0.1, timeout: int = 1) -> None:
         start = time.time()
         while not condition and time.time() - start < timeout:
             time.sleep(interval)
