@@ -33,6 +33,7 @@ TEMPLATE_BODY = '<p> TEMPLATE </p>'
 
 @contextlib.contextmanager
 def nostdout() -> None:
+    """Context manager to suppress standard output temporarily."""
     save_stdout = sys.stdout
     sys.stdout = DummyFile()
     yield
@@ -41,6 +42,7 @@ def nostdout() -> None:
 
 class DummyFile(object):
     def write(self: 'DummyFile', data: str) -> None:
+        """Mock write method to suppress standard output."""
         pass
 
 
@@ -504,6 +506,7 @@ class MkdocsWithConfluence(BasePlugin):
 
     # Adapted from https://stackoverflow.com/a/3431838
     def get_file_sha1(self: 'MkdocsWithConfluence', file_path: Path) -> str:
+        """Calculate the SHA-1 hash of the given file."""
         hash_sha1 = hashlib.sha1()
         with open(file_path, 'rb') as f:
             for chunk in iter(lambda: f.read(4096), b''):
@@ -512,6 +515,7 @@ class MkdocsWithConfluence(BasePlugin):
 
     def add_or_update_attachment(self: 'MkdocsWithConfluence',
                                  page_name: str, filepath: Path) -> None:
+        """Add or update an attachment on a Confluence page."""
         print(f'INFO - Mkdocs With Confluence * '
               f'{page_name} *ADD/Update ATTACHMENT '
               f'if required* {filepath}')
@@ -546,6 +550,8 @@ class MkdocsWithConfluence(BasePlugin):
 
     def get_attachment(self: 'MkdocsWithConfluence',
                        page_id: str, filepath: Path) -> dict:
+        """Retrieve an existing attachment
+        from a Confluence page by filename."""
         name = os.path.basename(filepath)
         if self.config['debug']:
             print(f' * Mkdocs With Confluence: '
@@ -569,8 +575,10 @@ class MkdocsWithConfluence(BasePlugin):
 
     def update_attachment(self: 'MkdocsWithConfluence',
                           page_id: str, filepath: Path,
-                          existing_attachment:
-                          dict[str, Any], message: str) -> None:
+                          existing_attachment: dict[str, Any],
+                          message: str) -> None:
+        """Update an existing attachment on a
+        Confluence page if content has changed."""
         if self.config['debug']:
             print(f' * Mkdocs With Confluence: '
                   f'Update Attachment: PAGE ID: {page_id}, FILE: {filepath}')
@@ -603,6 +611,7 @@ class MkdocsWithConfluence(BasePlugin):
     def create_attachment(self: 'MkdocsWithConfluence',
                           page_id: str, filepath: Path,
                           message: str) -> None:
+        """Create a new attachment on a Confluence page."""
         if self.config['debug']:
             print(f' * Mkdocs With Confluence: '
                   f'Create Attachment: PAGE ID: {page_id}, FILE: {filepath}')
@@ -631,7 +640,9 @@ class MkdocsWithConfluence(BasePlugin):
                 print('ERR!')
 
     def find_page_id(self: 'MkdocsWithConfluence',
-                     page_name: str) -> dict | None:
+                     page_name: str) -> str | None:
+        """Find and return the Confluence
+        page ID by its name."""
         if self.config['debug']:
             print(f'INFO - * Mkdocs With Confluence: '
                   f'Find Page ID: PAGE NAME: {page_name}')
@@ -656,6 +667,7 @@ class MkdocsWithConfluence(BasePlugin):
     def add_page(self: 'MkdocsWithConfluence',
                  page_name: str, parent_page_id: str,
                  page_content_in_storage_format: str) -> None:
+        """Create a new Confluence page under the given parent."""
         print(f'INFO - * '
               f'Mkdocs With Confluence: {page_name} - *NEW PAGE*')
 
@@ -691,6 +703,7 @@ class MkdocsWithConfluence(BasePlugin):
     def update_page(self: 'MkdocsWithConfluence',
                     page_name: str,
                     page_content_in_storage_format: str) -> None:
+        """Update an existing Confluence page with new content."""
         page_id = self.find_page_id(page_name)
         print(f'INFO - * '
               f'Mkdocs With Confluence: {page_name} - *UPDATE*')
@@ -729,7 +742,9 @@ class MkdocsWithConfluence(BasePlugin):
                 print('PAGE DOES NOT EXIST YET!')
 
     def find_page_version(self: 'MkdocsWithConfluence',
-                          page_name: str) -> dict | None:
+                          page_name: str) -> int | None:
+        """Find and return the version number
+        of the specified Confluence page."""
         if self.config['debug']:
             print(f'INFO - * Mkdocs With Confluence: '
                   f'Find PAGE VERSION, PAGE NAME: {page_name}')
@@ -751,7 +766,9 @@ class MkdocsWithConfluence(BasePlugin):
             return None
 
     def find_parent_name_of_page(self: 'MkdocsWithConfluence',
-                                 name: str) -> dict | None:
+                                 name: str) -> str | None:
+        """Find and return the name of the
+        parent page for the given page name."""
         if self.config['debug']:
             print(f'INFO - * Mkdocs With Confluence: '
                   f'Find PARENT OF PAGE, PAGE NAME: {name}')
@@ -774,7 +791,10 @@ class MkdocsWithConfluence(BasePlugin):
 
     def wait_until(self: 'MkdocsWithConfluence',
                    condition: Callable[[], bool],
-                   interval: float = 0.1, timeout: int = 1) -> None:
+                   interval: float = 0.1,
+                   timeout: int = 1) -> None:
+        """Wait until the condition becomes
+        True or timeout is reached."""
         start = time.time()
         while not condition and time.time() - start < timeout:
             time.sleep(interval)
