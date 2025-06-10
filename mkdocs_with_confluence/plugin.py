@@ -126,7 +126,7 @@ class MkdocsWithConfluence(BasePlugin):
             self.flen = len(pages)
             print(f'Number of Files in directory tree: {self.flen}')
         except 0:
-            print('ERR: You have no documentation pages' 
+            print('ERR: You have no documentation pages'
                   'in the directory tree, please add at least one!')
 
     def on_post_template(self: 'MkdocsWithConfluence',
@@ -199,7 +199,7 @@ class MkdocsWithConfluence(BasePlugin):
                 for step in range(self.flen - MkdocsWithConfluence._id):
                     print('-', end='', flush=True)
                 print(f'] ({MkdocsWithConfluence._id} / '
-                      f'{self.flen})', end = '\r', flush = True)
+                      f'{self.flen})', end='\r', flush=True)
 
             if self.config['debug']:
                 print(f'\nDEBUG - Handling Page "{page.title}" '
