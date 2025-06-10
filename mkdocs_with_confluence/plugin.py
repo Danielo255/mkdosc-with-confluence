@@ -171,19 +171,18 @@ class MkdocsWithConfluence(BasePlugin):
                         f'(set environment variable {env_name} to 1 to enable)'
                     )
                     return
-                else:
-                    print(
-                        'INFO    -  Mkdocs With Confluence: '
-                        'Exporting MKDOCS pages to Confluence '
-                        f'turned ON by var {env_name}==1!'
-                    )
-                    self.enabled = True
+
+                print(
+                    'INFO    -  Mkdocs With Confluence: '
+                    'Exporting MKDOCS pages to Confluence '
+                    f'turned ON by var {env_name}==1!'
+                )
+                self.enabled = True
             else:
                 print(
                     'WARNING -  Mkdocs With Confluence: '
                     'Exporting MKDOCS pages to Confluence turned OFF: '
-                    f'(set environment variable '
-                    f'{env_name} to 1 to enable)'
+                    f'(set environment variable {env_name} to 1 to enable)'
                 )
                 return
         else:
@@ -651,8 +650,7 @@ class MkdocsWithConfluence(BasePlugin):
 
     def find_page_id(self: 'MkdocsWithConfluence',
                      page_name: str) -> str | None:
-        """Find and return the Confluence
-        page ID by its name."""
+        """Find and return the Confluence page ID by its name."""
         if self.config['debug']:
             print(f'INFO - * Mkdocs With Confluence: '
                   f'Find Page ID: PAGE NAME: {page_name}')
@@ -667,12 +665,12 @@ class MkdocsWithConfluence(BasePlugin):
             response_json = response.json()
         if response_json['results']:
             if self.config['debug']:
-                print(f'ID: {response_json['results'][0]['id']}')
+                print(f"ID: {response_json['results'][0]['id']}")
             return response_json['results'][0]['id']
-        else:
-            if self.config['debug']:
-                print('PAGE DOES NOT EXIST')
-            return None
+
+        if self.config['debug']:
+            print('PAGE DOES NOT EXIST')
+        return None
 
     def add_page(self: 'MkdocsWithConfluence',
                  page_name: str, parent_page_id: str,
@@ -753,8 +751,8 @@ class MkdocsWithConfluence(BasePlugin):
 
     def find_page_version(self: 'MkdocsWithConfluence',
                           page_name: str) -> int | None:
-        """Find and return the version number
-        of the specified Confluence page."""
+        """Find and return the version
+        number of the specified Confluence page."""
         if self.config['debug']:
             print(f'INFO - * Mkdocs With Confluence: '
                   f'Find PAGE VERSION, PAGE NAME: {page_name}')
@@ -767,13 +765,13 @@ class MkdocsWithConfluence(BasePlugin):
             response_json = response.json()
         if response_json['results'] is not None:
             if self.config['debug']:
-                print(f'VERSION: '
-                      f'{response_json['results'][0]['version']['number']}')
+                print(f"VERSION: "
+                      f"{response_json['results'][0]['version']['number']}")
             return response_json['results'][0]['version']['number']
-        else:
-            if self.config['debug']:
-                print('PAGE DOES NOT EXISTS')
-            return None
+
+        if self.config['debug']:
+            print('PAGE DOES NOT EXISTS')
+        return None
 
     def find_parent_name_of_page(self: 'MkdocsWithConfluence',
                                  name: str) -> str | None:
@@ -791,13 +789,13 @@ class MkdocsWithConfluence(BasePlugin):
             response_json = response.json()
         if response_json:
             if self.config['debug']:
-                print(f'PARENT NAME: '
-                      f'{response_json['ancestors'][-1]['title']}')
+                print(f"PARENT NAME: "
+                      f"{response_json['ancestors'][-1]['title']}")
             return response_json['ancestors'][-1]['title']
-        else:
-            if self.config['debug']:
-                print('PAGE DOES NOT HAVE PARENT')
-            return None
+
+        if self.config['debug']:
+            print('PAGE DOES NOT HAVE PARENT')
+        return None
 
     def wait_until(self: 'MkdocsWithConfluence',
                    condition: Callable[[], bool],

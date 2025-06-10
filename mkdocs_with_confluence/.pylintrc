@@ -1,2 +1,6 @@
 [MESSAGES CONTROL]
-disable = W0201
+disable = W0201,
+          R0902,
+          R0904,
+          R0912,
+          R0915,
