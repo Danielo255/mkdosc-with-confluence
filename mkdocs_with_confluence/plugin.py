@@ -463,29 +463,36 @@ class MkdocsWithConfluence(BasePlugin):
                 print('PAGE DOES NOT EXISTS')
 
     def get_attachment(self: 'MkdocsWithConfluence',
-                       page_id: str, filepath: Path) -> dict:
+                       page_id: str, filepath: Path) -> dict | None:
         """Retrieve an existing attachment
         from a Confluence page by filename."""
         name = os.path.basename(filepath)
         if self.config['debug']:
             print(f' * Mkdocs With Confluence: '
-                  f'Get Attachment: PAGE ID: {page_id}, FILE: {filepath}')
+                  f'Get Attachment: PAGE ID: '
+                  f'{page_id}, FILE: {filepath}')
 
-        url = self.config['host_url'] + '/' + page_id + '/child/attachment'
-        headers = {'X-Atlassian-Token': 'no-check'}  # no content-type here!
+        url = (self.config['host_url'] + '/' +
+               page_id + '/child/attachment')
+        headers = {'X-Atlassian-Token': 'no-check'}
         if self.config['debug']:
             print(f'URL: {url}')
 
-        response = self.session.get(url, headers=headers,
-                                    params={
-                                        'filename': name,
-                                        'expand': 'version'
-                                    })
+        response = self.session.get(
+            url,
+            headers=headers,
+            params={'filename': name,
+                    'expand': 'version'}
+        )
         response.raise_for_status()
+
         with nostdout():
             response_json = response.json()
+
         if response_json['size']:
             return response_json['results'][0]
+
+        return None
 
     def update_attachment(self: 'MkdocsWithConfluence',
                           page_id: str, filepath: Path,
