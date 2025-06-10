@@ -60,7 +60,7 @@ class MkdocsWithConfluence(BasePlugin):
         ('dryrun', config_options.Type(bool, default=False)),
     )
 
-    def __init__(self: 'MkdocsWithConfluence'):
+    def __init__(self: 'MkdocsWithConfluence') -> None:
         self.enabled = True
         self.confluence_renderer = ConfluenceRenderer(use_xhtml=True)
         self.confluence_mistune = (
