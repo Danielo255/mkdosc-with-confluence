@@ -38,9 +38,16 @@ class MkdocsWithConfluence(BasePlugin):
         ('host_url', config_options.Type(str, default=None)),
         ('space', config_options.Type(str, default=None)),
         ('parent_page_name', config_options.Type(str, default=None)),
-        ('username', config_options.Type(str, default=environ.get('JIRA_USERNAME', None))),
-        ('api_token', config_options.Type(str, default=environ.get('CONFLUENCE_API_TOKEN', None))), # If specified, password is ignored
-        ('password', config_options.Type(str, default=environ.get('JIRA_PASSWORD', None))),
+        ('username', config_options.Type(
+            str, default=environ.get('JIRA_USERNAME', None))),
+        ('api_token', config_options.Type(str,
+                                          default=environ.get(
+                                              'CONFLUENCE_API_TOKEN',
+                                                              None
+                                          ))),
+        ('password', config_options.Type(str,
+                                         default=environ.get('JIRA_PASSWORD',
+                                                             None))),
         ('enabled_if_env', config_options.Type(str, default=None)),
         ('verbose', config_options.Type(bool, default=False)),
         ('debug', config_options.Type(bool, default=False)),
@@ -50,7 +57,8 @@ class MkdocsWithConfluence(BasePlugin):
     def __init__(self):
         self.enabled = True
         self.confluence_renderer = ConfluenceRenderer(use_xhtml=True)
-        self.confluence_mistune = mistune.Markdown(renderer=self.confluence_renderer)
+        self.confluence_mistune = (
+            mistune.Markdown(renderer=self.confluence_renderer))
         self.simple_log = False
         self.flen = 1
         self.session = requests.Session()
@@ -71,9 +79,12 @@ class MkdocsWithConfluence(BasePlugin):
                 except AttributeError:
                     self.page_local_path = self.__get_page_url(n)
                     print(
-                        f'WARN    - Page from path {self.page_local_path} has no'
-                        f'          entity in the mkdocs.yml nav section. It will be uploaded'
-                        f'          to the Confluence, but you may not see it on the web server!'
+                        f'WARN    - Page from path '
+                        f'{self.page_local_path} has no'
+                        f'          entity in the '
+                        f'mkdocs.yml nav section. It will be uploaded'
+                        f'          to the Confluence, '
+                        f'but you may not see it on the web server!'
                     )
                     self.page_local_name = self.__get_page_name(n)
                     self.page_title = self.page_local_name
@@ -88,9 +99,12 @@ class MkdocsWithConfluence(BasePlugin):
                 except AttributeError:
                     self.section_local_path = self.__get_page_url(n)
                     print(
-                        f'WARN    - Section from path {self.section_local_path} has no'
-                        f'          entity in the mkdocs.yml nav section. It will be uploaded'
-                        f'          to the Confluence, but you may not see it on the web server!'
+                        f'WARN    - Section from path '
+                        f'{self.section_local_path} has no'
+                        f'          entity in the mkdocs.yml '
+                        f'nav section. It will be uploaded'
+                        f'          to the Confluence, but '
+                        f'you may not see it on the web server!'
                     )
                     self.section_local_name = self.__get_section_title(n)
                     self.section_title = self.section_local_name
@@ -103,12 +117,14 @@ class MkdocsWithConfluence(BasePlugin):
             self.flen = len(pages)
             print(f'Number of Files in directory tree: {self.flen}')
         except 0:
-            print('ERR: You have no documentation pages' 'in the directory tree, please add at least one!')
+            print('ERR: You have no documentation pages' 
+                  'in the directory tree, please add at least one!')
 
     def on_post_template(self, output_content, template_name, config) -> None:
         if self.config['verbose'] is False and self.config['debug'] is False:
             self.simple_log = True
-            print('INFO    -  Mkdocs With Confluence: Start exporting markdown pages... (simple logging)')
+            print('INFO    -  Mkdocs With Confluence: '
+                  'Start exporting markdown pages... (simple logging)')
         else:
             self.simple_log = False
 
@@ -119,24 +135,30 @@ class MkdocsWithConfluence(BasePlugin):
                 self.enabled = os.environ.get(env_name) == '1'
                 if not self.enabled:
                     print(
-                        'WARNING - Mkdocs With Confluence: Exporting MKDOCS pages to Confluence turned OFF: '
+                        'WARNING - Mkdocs With Confluence: '
+                        'Exporting MKDOCS pages to Confluence turned OFF: '
                         f'(set environment variable {env_name} to 1 to enable)'
                     )
                     return
                 else:
                     print(
-                        'INFO    -  Mkdocs With Confluence: Exporting MKDOCS pages to Confluence '
+                        'INFO    -  Mkdocs With Confluence: '
+                        'Exporting MKDOCS pages to Confluence '
                         f'turned ON by var {env_name}==1!'
                     )
                     self.enabled = True
             else:
                 print(
-                    'WARNING -  Mkdocs With Confluence: Exporting MKDOCS pages to Confluence turned OFF: '
-                    f'(set environment variable {env_name} to 1 to enable)'
+                    'WARNING -  Mkdocs With Confluence: '
+                    'Exporting MKDOCS pages to Confluence turned OFF: '
+                    f'(set environment variable '
+                    f'{env_name} to 1 to enable)'
                 )
                 return
         else:
-            print('INFO    -  Mkdocs With Confluence: Exporting MKDOCS pages to Confluence turned ON by default!')
+            print('INFO    -  Mkdocs With Confluence: '
+                  'Exporting MKDOCS pages to '
+                  'Confluence turned ON by default!')
             self.enabled = True
 
         if self.config['dryrun']:
@@ -148,23 +170,30 @@ class MkdocsWithConfluence(BasePlugin):
     def on_page_markdown(self, markdown, page, config, files) -> str:
         MkdocsWithConfluence._id += 1
         if self.config['api_token']:
-            self.session.auth = (self.config['username'], self.config['api_token'])
+            self.session.auth = (self.config['username'],
+                                 self.config['api_token'])
         else:
-            self.session.auth = (self.config['username'], self.config['password'])
+            self.session.auth = (self.config['username'],
+                                 self.config['password'])
 
         if self.enabled:
             if self.simple_log is True:
-                print('INFO    - Mkdocs With Confluence: Page export progress: [', end='', flush=True)
+                print('INFO    - Mkdocs With Confluence: '
+                      'Page export progress: [', end='', flush=True)
                 for i in range(MkdocsWithConfluence._id):
                     print('#', end='', flush=True)
                 for j in range(self.flen - MkdocsWithConfluence._id):
                     print('-', end='', flush=True)
-                print(f'] ({MkdocsWithConfluence._id} / {self.flen})', end='\r', flush=True)
+                print(f'] ({MkdocsWithConfluence._id} / '
+                      f'{self.flen})', end='\r', flush=True)
 
             if self.config['debug']:
-                print(f'\nDEBUG    - Handling Page "{page.title}" (And Parent Nav Pages if necessary):\n')
+                print(f'\nDEBUG    - Handling Page "{page.title}" '
+                      f'(And Parent Nav Pages if necessary):\n')
             if not all(self.config_scheme):
-                print('DEBUG    - ERR: YOU HAVE EMPTY VALUES IN YOUR CONFIG. ABORTING')
+                print('DEBUG    - ERR: YOU HAVE '
+                      'EMPTY VALUES IN YOUR CONFIG. '
+                      'ABORTING')
                 return markdown
 
             try:
@@ -172,7 +201,9 @@ class MkdocsWithConfluence(BasePlugin):
                     print('DEBUG    - Get section first parent title...: ')
                 try:
 
-                    parent = self.__get_section_title(page.ancestors[0].__repr__())
+                    parent = self.__get_section_title(
+                        page.ancestors[0].__repr__()
+                    )
                 except IndexError as e:
                     if self.config['debug']:
                         print(
@@ -193,7 +224,9 @@ class MkdocsWithConfluence(BasePlugin):
                 if self.config['debug']:
                     print('DEBUG    - Get section second parent title...: ')
                 try:
-                    parent1 = self.__get_section_title(page.ancestors[1].__repr__())
+                    parent1 = self.__get_section_title(
+                        page.ancestors[1].__repr__()
+                    )
                 except IndexError as e:
                     if self.config['debug']:
                         print(
@@ -208,43 +241,62 @@ class MkdocsWithConfluence(BasePlugin):
                     parent1 = main_parent
                     if self.config['debug']:
                         print(
-                            f'DEBUG    - ONLY ONE PARENT FOUND. ASSUMING AS A '
-                            f'FIRST NODE after main parent config {main_parent}'
+                            f'DEBUG    - ONLY ONE '
+                            f'PARENT FOUND. ASSUMING AS A '
+                            f'FIRST NODE after main '
+                            f'parent config {main_parent}'
                         )
 
                 if self.config['debug']:
-                    print(f'DEBUG    - PARENT0: {parent}, PARENT1: {parent1}, MAIN PARENT: {main_parent}')
+                    print(f'DEBUG    - PARENT0: {parent}, '
+                          f'PARENT1: {parent1}, '
+                          f'MAIN PARENT: {main_parent}')
 
                 tf = tempfile.NamedTemporaryFile(delete=False)
                 f = open(tf.name, 'w')
 
                 attachments = []
                 try:
-                    for match in re.finditer(r'img src="file://(.*)" s', markdown):
+                    for match in re.finditer(
+                            r'img src="file://(.*)" s',
+                            markdown
+                    ):
                         if self.config['debug']:
                             print(f'DEBUG    - FOUND IMAGE: {match.group(1)}')
                         attachments.append(match.group(1))
-                    for match in re.finditer(r'!\[[\w\. -]*\]\((?!http|file)([^\s,]*).*\)', markdown):
+                    for match in re.finditer(
+                            r'!\[[\w\. -]*\]\((?!http|file)([^\s,]*).*\)',
+                            markdown):
                         file_path = match.group(1).lstrip('./\\')
                         attachments.append(file_path)
 
                         if self.config['debug']:
                             print(f'DEBUG    - FOUND IMAGE: {file_path}')
-                        attachments.append('docs/' + file_path.replace('../', ''))
+                        attachments.append('docs/' +
+                                           file_path.replace('../', ''))
 
                 except AttributeError as e:
                     if self.config['debug']:
-                        print(f'DEBUG    - WARN(({e}): No images found in markdown. Proceed..')
+                        print(f'DEBUG    - WARN(({e}):'
+                              f' No images found in markdown. '
+                              f'Proceed..')
                 new_markdown = re.sub(
-                    r'<img src="file:///tmp/', '<p><ac:image ac:height="350"><ri:attachment ri:filename="', markdown
+                    r'<img src="file:///tmp/',
+                    '<p><ac:image ac:height="350">'
+                    '<ri:attachment ri:filename="',
+                    markdown
                 )
-                new_markdown = re.sub(r'" style="page-break-inside: avoid;">', '"/></ac:image></p>', new_markdown)
+                new_markdown = re.sub(
+                    r'" style="page-break-inside: avoid;">',
+                    '"/></ac:image></p>', new_markdown)
                 confluence_body = self.confluence_mistune(new_markdown)
                 f.write(confluence_body)
                 if self.config['debug']:
                     print(confluence_body)
                 page_name = page.title
-                new_name = 'confluence_page_' + page_name.replace(' ', '_') + '.html'
+                new_name = ('confluence_page_' +
+                            page_name.replace(' ', '_') +
+                            '.html')
                 shutil.copy(f.name, new_name)
                 f.close()
 
@@ -262,8 +314,10 @@ class MkdocsWithConfluence(BasePlugin):
                 if page_id is not None:
                     if self.config['debug']:
                         print(
-                            f'DEBUG    - JUST ONE STEP FROM UPDATE OF PAGE "{page.title}" \n'
-                            f'DEBUG    - CHECKING IF PARENT PAGE ON CONFLUENCE IS THE SAME AS HERE'
+                            f'DEBUG    - JUST ONE STEP FROM '
+                            f'UPDATE OF PAGE "{page.title}" \n'
+                            f'DEBUG    - CHECKING IF PARENT '
+                            f'PAGE ON CONFLUENCE IS THE SAME AS HERE'
                         )
 
                     parent_name = self.find_parent_name_of_page(page.title)
@@ -273,17 +327,22 @@ class MkdocsWithConfluence(BasePlugin):
                             print('DEBUG    - Parents match. Continue...')
                     else:
                         if self.config['debug']:
-                            print(f'DEBUG    - ERR, Parents does not match: "{parent}" =/= "{parent_name}" Aborting...')
+                            print(f'DEBUG    - ERR, Parents '
+                                  f'does not match: "{parent}" '
+                                  f'=/= "{parent_name}" Aborting...')
                         return markdown
                     self.update_page(page.title, confluence_body)
                     for i in MkdocsWithConfluence.tab_nav:
                         if page.title in i:
-                            print(f'INFO    - Mkdocs With Confluence: {i} *UPDATE*')
+                            print(f'INFO    - Mkdocs With '
+                                  f'Confluence: {i} *UPDATE*')
                 else:
                     if self.config['debug']:
                         print(
-                            f'DEBUG    - PAGE: {page.title}, PARENT0: {parent}, '
-                            f'PARENT1: {parent1}, MAIN PARENT: {main_parent}'
+                            f'DEBUG    - PAGE: {page.title}, '
+                            f'PARENT0: {parent}, '
+                            f'PARENT1: {parent1}, '
+                            f'MAIN PARENT: {main_parent}'
                         )
                     parent_id = self.find_page_id(parent)
                     self.wait_until(parent_id, 1, 20)
@@ -299,14 +358,17 @@ class MkdocsWithConfluence(BasePlugin):
 
                             if self.config['debug']:
                                 print(
-                                    f'DEBUG    - Trying to ADD page "{parent1}" to '
-                                    f'main parent({main_parent}) ID: {main_parent_id}'
+                                    f'DEBUG    - Trying to '
+                                    f'ADD page "{parent1}" to '
+                                    f'main parent({main_parent}) '
+                                    f'ID: {main_parent_id}'
                                 )
                             body = TEMPLATE_BODY.replace('TEMPLATE', parent1)
                             self.add_page(parent1, main_parent_id, body)
                             for i in MkdocsWithConfluence.tab_nav:
                                 if parent1 in i:
-                                    print(f'INFO    - Mkdocs With Confluence: {i} *NEW PAGE*')
+                                    print(f'INFO    - Mkdocs With '
+                                          f'Confluence: {i} *NEW PAGE*')
                             time.sleep(1)
 
                         if self.config['debug']:
@@ -318,18 +380,25 @@ class MkdocsWithConfluence(BasePlugin):
                         self.add_page(parent, second_parent_id, body)
                         for i in MkdocsWithConfluence.tab_nav:
                             if parent in i:
-                                print(f'INFO    - Mkdocs With Confluence: {i} *NEW PAGE*')
+                                print(f'INFO    - Mkdocs With '
+                                      f'Confluence: {i} *NEW PAGE*')
                         time.sleep(1)
 
                     if parent_id is None:
                         for i in range(11):
                             while parent_id is None:
                                 try:
-                                    self.add_page(page.title, parent_id, confluence_body)
+                                    self.add_page(page.title,
+                                                  parent_id,
+                                                  confluence_body)
                                 except requests.exceptions.HTTPError:
                                     print(
-                                        f'ERR    - HTTP error on adding page. It probably occured due to '
-                                        f'parent ID("{parent_id}") page is not YET synced on server. Retry nb {i}/10...'
+                                        f'ERR    - HTTP error on '
+                                        f'adding page. It probably '
+                                        f'occured due to '
+                                        f'parent ID("{parent_id}") '
+                                        f'page is not YET synced on '
+                                        f'server. Retry nb {i}/10...'
                                     )
                                     sleep(5)
                                     parent_id = self.find_page_id(parent)
@@ -337,10 +406,12 @@ class MkdocsWithConfluence(BasePlugin):
 
                     self.add_page(page.title, parent_id, confluence_body)
 
-                    print(f'Trying to ADD page "{page.title}" to parent0({parent}) ID: {parent_id}')
+                    print(f'Trying to ADD page "{page.title}" '
+                          f'to parent0({parent}) ID: {parent_id}')
                     for i in MkdocsWithConfluence.tab_nav:
                         if page.title in i:
-                            print(f'INFO    - Mkdocs With Confluence: {i} *NEW PAGE*')
+                            print(f'INFO    - Mkdocs '
+                                  f'With Confluence: {i} *NEW PAGE*')
 
                 if attachments:
                     self.page_attachments[page.title] = attachments
@@ -357,7 +428,8 @@ class MkdocsWithConfluence(BasePlugin):
         attachments = self.page_attachments.get(page.title, [])
 
         if self.config['debug']:
-            print(f'\nDEBUG    - UPLOADING ATTACHMENTS TO CONFLUENCE FOR {page.title}, DETAILS:')
+            print(f'\nDEBUG    - UPLOADING ATTACHMENTS '
+                  f'TO CONFLUENCE FOR {page.title}, DETAILS:')
             print(f'FILES: {attachments}  \n')
         for attachment in attachments:
             if self.config['debug']:
@@ -370,15 +442,18 @@ class MkdocsWithConfluence(BasePlugin):
         return html
 
     def __get_page_url(self, section) -> str:
-        return re.search("url='(.*)'\\)", section).group(1)[:-1] + '.md'
+        return re.search("url='(.*)'\\)",
+                         section).group(1)[:-1] + '.md'
 
     def __get_page_name(self, section) -> str:
-        return os.path.basename(re.search("url='(.*)'\\)", section).group(1)[:-1])
+        return os.path.basename(re.search("url='(.*)'\\)",
+                                          section).group(1)[:-1])
 
     def __get_section_name(self, section) -> str:
         if self.config['debug']:
             print(f'DEBUG    - SECTION name: {section}')
-        return os.path.basename(re.search("url='(.*)'\\/", section).group(1)[:-1])
+        return os.path.basename(re.search("url='(.*)'\\/",
+                                          section).group(1)[:-1])
 
     def __get_section_title(self, section) -> str:
         if self.config['debug']:
@@ -388,7 +463,8 @@ class MkdocsWithConfluence(BasePlugin):
             return r.group(1)
         except AttributeError:
             name = self.__get_section_name(section)
-            print(f"WRN    - Section '{name}' doesn't exist in the mkdocs.yml nav section!")
+            print(f"WRN    - Section '{name}' "
+                  f"doesn't exist in the mkdocs.yml nav section!")
             return name
 
     def __get_page_title(self, section) -> str:
@@ -397,7 +473,8 @@ class MkdocsWithConfluence(BasePlugin):
             return r.group(1)
         except AttributeError:
             name = self.__get_page_url(section)
-            print(f"WRN    - Page '{name}' doesn't exist in the mkdocs.yml nav section!")
+            print(f"WRN    - Page '{name}' "
+                  f"doesn't exist in the mkdocs.yml nav section!")
             return name
 
     # Adapted from https://stackoverflow.com/a/3431838
@@ -409,9 +486,13 @@ class MkdocsWithConfluence(BasePlugin):
         return hash_sha1.hexdigest()
 
     def add_or_update_attachment(self, page_name, filepath) -> None:
-        print(f'INFO    - Mkdocs With Confluence * {page_name} *ADD/Update ATTACHMENT if required* {filepath}')
+        print(f'INFO    - Mkdocs With Confluence * '
+              f'{page_name} *ADD/Update ATTACHMENT '
+              f'if required* {filepath}')
         if self.config['debug']:
-            print(f' * Mkdocs With Confluence: Add Attachment: PAGE NAME: {page_name}, FILE: {filepath}')
+            print(f' * Mkdocs With Confluence: '
+                  f'Add Attachment: PAGE NAME: '
+                  f'{page_name}, FILE: {filepath}')
         page_id = self.find_page_id(page_name)
         if page_id:
             file_hash = self.get_file_sha1(filepath)
@@ -419,12 +500,18 @@ class MkdocsWithConfluence(BasePlugin):
             existing_attachment = self.get_attachment(page_id, filepath)
             if existing_attachment:
                 file_hash_regex = re.compile(r'\[v([a-f0-9]{40})]$')
-                existing_match = file_hash_regex.search(existing_attachment['version']['message'])
-                if existing_match is not None and existing_match.group(1) == file_hash:
+                existing_match = (file_hash_regex.search
+                                  (existing_attachment['version']['message']))
+                if (existing_match is not None
+                        and existing_match.group(1) == file_hash):
                     if self.config['debug']:
-                        print(f' * Mkdocs With Confluence * {page_name} * Existing attachment skipping * {filepath}')
+                        print(f' * Mkdocs With Confluence * '
+                              f'{page_name} * '
+                              f'Existing attachment skipping * {filepath}')
                 else:
-                    self.update_attachment(page_id, filepath, existing_attachment, attachment_message)
+                    self.update_attachment(page_id, filepath,
+                                           existing_attachment,
+                                           attachment_message)
             else:
                 self.create_attachment(page_id, filepath, attachment_message)
         else:
@@ -434,25 +521,30 @@ class MkdocsWithConfluence(BasePlugin):
     def get_attachment(self, page_id, filepath) -> dict:
         name = os.path.basename(filepath)
         if self.config['debug']:
-            print(f' * Mkdocs With Confluence: Get Attachment: PAGE ID: {page_id}, FILE: {filepath}')
+            print(f' * Mkdocs With Confluence: '
+                  f'Get Attachment: PAGE ID: {page_id}, FILE: {filepath}')
 
         url = self.config['host_url'] + '/' + page_id + '/child/attachment'
         headers = {'X-Atlassian-Token': 'no-check'}  # no content-type here!
         if self.config['debug']:
             print(f'URL: {url}')
 
-        r = self.session.get(url, headers=headers, params={'filename': name, 'expand': 'version'})
+        r = self.session.get(url, headers=headers,
+                             params={'filename': name, 'expand': 'version'})
         r.raise_for_status()
         with nostdout():
             response_json = r.json()
         if response_json['size']:
             return response_json['results'][0]
 
-    def update_attachment(self, page_id, filepath, existing_attachment, message) -> None:
+    def update_attachment(self, page_id, filepath,
+                          existing_attachment, message) -> None:
         if self.config['debug']:
-            print(f' * Mkdocs With Confluence: Update Attachment: PAGE ID: {page_id}, FILE: {filepath}')
+            print(f' * Mkdocs With Confluence: '
+                  f'Update Attachment: PAGE ID: {page_id}, FILE: {filepath}')
 
-        url = self.config['host_url'] + '/' + page_id + '/child/attachment/' + existing_attachment['id'] + '/data'
+        url = (self.config['host_url'] + '/' + page_id +
+               '/child/attachment/' + existing_attachment['id'] + '/data')
         headers = {'X-Atlassian-Token': 'no-check'}  # no content-type here!
 
         if self.config['debug']:
@@ -464,7 +556,8 @@ class MkdocsWithConfluence(BasePlugin):
         content_type, encoding = mimetypes.guess_type(filepath)
         if content_type is None:
             content_type = 'multipart/form-data'
-        files = {'file': (filename, open(Path(filepath), 'rb'), content_type), 'comment': message}
+        files = {'file': (filename, open(Path(filepath), 'rb'),
+                          content_type), 'comment': message}
 
         if not self.dryrun:
             r = self.session.post(url, headers=headers, files=files)
@@ -477,7 +570,8 @@ class MkdocsWithConfluence(BasePlugin):
 
     def create_attachment(self, page_id, filepath, message) -> None:
         if self.config['debug']:
-            print(f' * Mkdocs With Confluence: Create Attachment: PAGE ID: {page_id}, FILE: {filepath}')
+            print(f' * Mkdocs With Confluence: '
+                  f'Create Attachment: PAGE ID: {page_id}, FILE: {filepath}')
 
         url = self.config['host_url'] + '/' + page_id + '/child/attachment'
         headers = {'X-Atlassian-Token': 'no-check'}  # no content-type here!
@@ -491,7 +585,8 @@ class MkdocsWithConfluence(BasePlugin):
         content_type, encoding = mimetypes.guess_type(filepath)
         if content_type is None:
             content_type = 'multipart/form-data'
-        files = {'file': (filename, open(filepath, 'rb'), content_type), 'comment': message}
+        files = {'file': (filename, open(filepath, 'rb'),
+                          content_type), 'comment': message}
         if not self.dryrun:
             r = self.session.post(url, headers=headers, files=files)
             print(r.json())
@@ -503,9 +598,11 @@ class MkdocsWithConfluence(BasePlugin):
 
     def find_page_id(self, page_name) -> dict | None:
         if self.config['debug']:
-            print(f'INFO    -   * Mkdocs With Confluence: Find Page ID: PAGE NAME: {page_name}')
+            print(f'INFO    -   * Mkdocs With Confluence: '
+                  f'Find Page ID: PAGE NAME: {page_name}')
         name_confl = page_name.replace(' ', '+')
-        url = self.config['host_url'] + '?title=' + name_confl + '&spaceKey=' + self.config['space'] + '&expand=history'
+        url = (self.config['host_url'] + '?title=' + name_confl +
+               '&spaceKey=' + self.config['space'] + '&expand=history')
         if self.config['debug']:
             print(f'URL: {url}')
         r = self.session.get(url)
@@ -521,11 +618,15 @@ class MkdocsWithConfluence(BasePlugin):
                 print('PAGE DOES NOT EXIST')
             return None
 
-    def add_page(self, page_name, parent_page_id, page_content_in_storage_format) -> None:
-        print(f'INFO    -   * Mkdocs With Confluence: {page_name} - *NEW PAGE*')
+    def add_page(self, page_name, parent_page_id,
+                 page_content_in_storage_format) -> None:
+        print(f'INFO    -   * '
+              f'Mkdocs With Confluence: {page_name} - *NEW PAGE*')
 
         if self.config['debug']:
-            print(f' * Mkdocs With Confluence: Adding Page: PAGE NAME: {page_name}, parent ID: {parent_page_id}')
+            print(f' * Mkdocs With Confluence: '
+                  f'Adding Page: PAGE NAME: {page_name}, '
+                  f'parent ID: {parent_page_id}')
         url = self.config['host_url'] + '/'
         if self.config['debug']:
             print(f'URL: {url}')
@@ -536,7 +637,8 @@ class MkdocsWithConfluence(BasePlugin):
             'title': page_name,
             'space': {'key': space},
             'ancestors': [{'id': parent_page_id}],
-            'body': {'storage': {'value': page_content_in_storage_format, 'representation': 'storage'}},
+            'body': {'storage': {'value': page_content_in_storage_format,
+                                 'representation': 'storage'}},
         }
         if self.config['debug']:
             print(f'DATA: {data}')
@@ -552,9 +654,11 @@ class MkdocsWithConfluence(BasePlugin):
 
     def update_page(self, page_name, page_content_in_storage_format) -> None:
         page_id = self.find_page_id(page_name)
-        print(f'INFO    -   * Mkdocs With Confluence: {page_name} - *UPDATE*')
+        print(f'INFO    -   * '
+              f'Mkdocs With Confluence: {page_name} - *UPDATE*')
         if self.config['debug']:
-            print(f' * Mkdocs With Confluence: Update PAGE ID: {page_id}, PAGE NAME: {page_name}')
+            print(f' * Mkdocs With Confluence: '
+                  f'Update PAGE ID: {page_id}, PAGE NAME: {page_name}')
         if page_id:
             page_version = self.find_page_version(page_name)
             page_version = page_version + 1
@@ -568,7 +672,8 @@ class MkdocsWithConfluence(BasePlugin):
                 'title': page_name,
                 'type': 'page',
                 'space': {'key': space},
-                'body': {'storage': {'value': page_content_in_storage_format, 'representation': 'storage'}},
+                'body': {'storage': {'value': page_content_in_storage_format,
+                                     'representation': 'storage'}},
                 'version': {'number': page_version},
             }
 
@@ -587,16 +692,19 @@ class MkdocsWithConfluence(BasePlugin):
 
     def find_page_version(self, page_name) -> dict | None:
         if self.config['debug']:
-            print(f'INFO    -   * Mkdocs With Confluence: Find PAGE VERSION, PAGE NAME: {page_name}')
+            print(f'INFO    -   * Mkdocs With Confluence: '
+                  f'Find PAGE VERSION, PAGE NAME: {page_name}')
         name_confl = page_name.replace(' ', '+')
-        url = self.config['host_url'] + '?title=' + name_confl + '&spaceKey=' + self.config['space'] + '&expand=version'
+        url = (self.config['host_url'] + '?title=' + name_confl +
+               '&spaceKey=' + self.config['space'] + '&expand=version')
         r = self.session.get(url)
         r.raise_for_status()
         with nostdout():
             response_json = r.json()
         if response_json['results'] is not None:
             if self.config['debug']:
-                print(f'VERSION: {response_json['results'][0]['version']['number']}')
+                print(f'VERSION: '
+                      f'{response_json['results'][0]['version']['number']}')
             return response_json['results'][0]['version']['number']
         else:
             if self.config['debug']:
@@ -605,7 +713,8 @@ class MkdocsWithConfluence(BasePlugin):
 
     def find_parent_name_of_page(self, name) -> dict | None:
         if self.config['debug']:
-            print(f'INFO    -   * Mkdocs With Confluence: Find PARENT OF PAGE, PAGE NAME: {name}')
+            print(f'INFO    -   * Mkdocs With Confluence: '
+                  f'Find PARENT OF PAGE, PAGE NAME: {name}')
         idp = self.find_page_id(name)
         url = self.config['host_url'] + '/' + idp + '?expand=ancestors'
 
@@ -615,7 +724,8 @@ class MkdocsWithConfluence(BasePlugin):
             response_json = r.json()
         if response_json:
             if self.config['debug']:
-                print(f'PARENT NAME: {response_json['ancestors'][-1]['title']}')
+                print(f'PARENT NAME: '
+                      f'{response_json['ancestors'][-1]['title']}')
             return response_json['ancestors'][-1]['title']
         else:
             if self.config['debug']:
