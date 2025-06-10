@@ -203,7 +203,7 @@ class MkdocsWithConfluence(BasePlugin):
 
             if self.config['debug']:
                 print(f'\nDEBUG - Handling Page "{page.title}" '
-                      f'(And Parent Nav Pages if necessary):\n')
+                      f'(And Parent Nav Pages if necessary): \n')
             if not all(self.config_scheme):
                 print('DEBUG    - ERR: YOU HAVE '
                       'EMPTY VALUES IN YOUR CONFIG. '
@@ -291,7 +291,7 @@ class MkdocsWithConfluence(BasePlugin):
 
                 except AttributeError as e:
                     if self.config['debug']:
-                        print(f'DEBUG - WARN(({e}):'
+                        print(f'DEBUG - WARN(({e}): '
                               f' No images found in markdown. '
                               f'Proceed..')
                 new_markdown = re.sub(
@@ -316,7 +316,7 @@ class MkdocsWithConfluence(BasePlugin):
 
                 if self.config['debug']:
                     print(
-                        f'\nDEBUG - UPDATING PAGE TO CONFLUENCE, DETAILS:\n'
+                        f'\nDEBUG - UPDATING PAGE TO CONFLUENCE, DETAILS: \n'
                         f'DEBUG - HOST: {self.config['host_url']}\n'
                         f'DEBUG - SPACE: {self.config['space']}\n'
                         f'DEBUG - TITLE: {page.title}\n'
@@ -445,7 +445,7 @@ class MkdocsWithConfluence(BasePlugin):
 
         if self.config['debug']:
             print(f'\nDEBUG - UPLOADING ATTACHMENTS '
-                  f'TO CONFLUENCE FOR {page.title}, DETAILS:')
+                  f'TO CONFLUENCE FOR {page.title}, DETAILS: ')
             print(f'FILES: {attachments}  \n')
         for attachment in attachments:
             if self.config['debug']:
