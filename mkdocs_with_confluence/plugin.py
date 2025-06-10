@@ -199,7 +199,7 @@ class MkdocsWithConfluence(BasePlugin):
                 for step in range(self.flen - MkdocsWithConfluence._id):
                     print('-', end='', flush=True)
                 print(f'] ({MkdocsWithConfluence._id} / '
-                      f'{self.flen})', end='\r', flush=True)
+                      f'{self.flen})', end = '\r', flush = True)
 
             if self.config['debug']:
                 print(f'\nDEBUG - Handling Page "{page.title}" '
