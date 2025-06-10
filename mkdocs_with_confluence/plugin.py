@@ -45,7 +45,7 @@ class DummyFile:
     standard output (used with nostdout)."""
     def write(self: 'DummyFile', data: str) -> None:
         """Mock write method to suppress standard output."""
-        pass
+        ...
 
 
 class MkdocsWithConfluence(BasePlugin):
