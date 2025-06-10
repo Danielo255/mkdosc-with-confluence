@@ -49,8 +49,9 @@ class MkdocsWithConfluence(BasePlugin):
         ('api_token', config_options.Type(str,
                                           default=environ.get(
                                               'CONFLUENCE_API_TOKEN',
-                                                              None
-                                          ))),
+                                              None
+                                          )
+                                          )),
         ('password', config_options.Type(str,
                                          default=environ.get('JIRA_PASSWORD',
                                                              None))),
