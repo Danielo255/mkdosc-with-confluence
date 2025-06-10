@@ -551,7 +551,10 @@ class MkdocsWithConfluence(BasePlugin):
             print(f'URL: {url}')
 
         response = self.session.get(url, headers=headers,
-                             params={'filename': name, 'expand': 'version'})
+                                    params={
+                                        'filename': name,
+                                        'expand': 'version'
+                                    })
         response.raise_for_status()
         with nostdout():
             response_json = response.json()
