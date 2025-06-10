@@ -93,7 +93,7 @@ class MkdocsWithConfluence(BasePlugin):
                nav: Navigation, config: MkDocsConfig,
                files: Files) -> None:
         MkdocsWithConfluence.tab_nav = []
-        navigation_items = nav.__repr__()
+        navigation_items = repr(nav)
 
         for item in navigation_items.split('\n'):
             leading_spaces = len(item) - len(item.lstrip(' '))
@@ -229,14 +229,14 @@ class MkdocsWithConfluence(BasePlugin):
 
         try:
             parent = (
-                self.__get_section_title(page.ancestors[0].__repr__())
+                self.__get_section_title(repr(page.ancestors[0]))
                 if page.ancestors else None
             )
             if not parent:
                 parent = self.config['parent_page_name']
 
             parent1 = (
-                self.__get_section_title(page.ancestors[1].__repr__())
+                self.__get_section_title(repr(page.ancestors[1]))
                 if len(page.ancestors) > 1 else None
             )
             main_parent = (self.config['parent_page_name']
