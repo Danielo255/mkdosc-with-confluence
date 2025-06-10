@@ -41,12 +41,22 @@ def nostdout() -> None:
 
 
 class DummyFile(object):
+    """A dummy file-like object to suppress
+    standard output (used with nostdout)."""
     def write(self: 'DummyFile', data: str) -> None:
         """Mock write method to suppress standard output."""
         pass
 
 
 class MkdocsWithConfluence(BasePlugin):
+    """
+    Mkdocs plugin that automates the
+     process of exporting markdown
+    documentation to Atlassian
+    Confluence, including handling of
+    pages, attachments, and
+    hierarchical structure.
+    """
     _id = 0
     config_scheme = (
         ('host_url', config_options.Type(str, default=None)),
