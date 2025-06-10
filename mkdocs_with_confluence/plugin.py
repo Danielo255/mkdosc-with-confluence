@@ -5,22 +5,22 @@ import sys
 import re
 import tempfile
 import shutil
-import requests
 import mimetypes
-import mistune
 import contextlib
 from time import sleep
+from typing import Callable
+from typing import Any
+from pathlib import Path
+from os import environ
+import mistune
 from mkdocs.config import config_options
 from mkdocs.plugins import BasePlugin
 from mkdocs.structure.nav import Navigation
 from mkdocs.config.defaults import MkDocsConfig
 from mkdocs.structure.pages import Page
 from mkdocs.structure.files import Files
-from typing import Callable
-from typing import Any
 from md2cf.confluence_renderer import ConfluenceRenderer
-from os import environ
-from pathlib import Path
+import requests
 
 TEMPLATE_BODY = '<p> TEMPLATE </p>'
 
@@ -287,8 +287,8 @@ class MkdocsWithConfluence(BasePlugin):
 
                         if self.config['debug']:
                             print(f'DEBUG - FOUND IMAGE: {file_path}')
-                        attachments.append('docs/' +
-                                           file_path.replace('../', ''))
+                        attachments.append(
+                            'docs/' + file_path.replace('../', ''))
 
                 except AttributeError as e:
                     if self.config['debug']:
